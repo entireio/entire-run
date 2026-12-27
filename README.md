@@ -55,7 +55,15 @@ entire run --yolo codex
 
 # Pass extra arguments to the agent after the agent name
 entire run codex --model gpt-5
+
+# Start Devin with a prompt. The -- matters: Devin reads a bare argument as a
+# path to open in Devin Desktop
+entire run devin -- "fix the failing tests"
 ```
+
+Devin is available once Entire's Devin agent (`entire-agent-devin`, from
+[external-agents](https://github.com/entireio/external-agents)) is installed and
+enabled in the repository.
 
 ## Development
 

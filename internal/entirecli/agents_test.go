@@ -78,6 +78,7 @@ func TestBuiltInYoloArgs(t *testing.T) {
 		"copilot-cli":     {"--yolo"},
 		"cursor":          {"--yolo"},
 		"factoryai-droid": {"exec", "--skip-permissions-unsafe"},
+		"devin":           {"--permission-mode", "dangerous"},
 		"opencode":        {"run", "--dangerously-skip-permissions"},
 	}
 	for name, want := range tests {

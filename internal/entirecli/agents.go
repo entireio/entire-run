@@ -35,6 +35,7 @@ var AgentSpecs = []AgentSpec{
 	{EntireName: "copilot-cli", Display: "Copilot CLI", Binary: "copilot", YoloArgs: []string{"--yolo"}},
 	{EntireName: "cursor", Display: "Cursor", Binary: "agent", YoloArgs: []string{"--yolo"}},
 	{EntireName: "factoryai-droid", Display: "Factory AI Droid", Binary: "droid", YoloArgs: []string{"exec", "--skip-permissions-unsafe"}},
+	{EntireName: "devin", Display: "Devin", Binary: "devin", YoloArgs: []string{"--permission-mode", "dangerous"}},
 	{EntireName: "opencode", Display: "OpenCode", Binary: "opencode", YoloArgs: []string{"run", "--dangerously-skip-permissions"}},
 	{EntireName: "pi", Display: "Pi", Binary: "pi", YoloWarning: "warning: Pi does not support --yolo; launching without YOLO mode\n"},
 }

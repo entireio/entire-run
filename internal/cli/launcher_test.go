@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"os"
+	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -138,6 +140,56 @@ func TestPickAgentSingleAgentPrintsBannerWithoutMenu(t *testing.T) {
 	}
 	if out.String() != "=== entire-run ===\n\n" {
 		t.Fatalf("output = %q", out.String())
+	}
+}
+
+// Runs the real discovery and launch against stand-in `entire` and `devin`
+// programs, so the agent list, the agent table and the arguments are checked
+// together.
+func TestRunLaunchesDevin(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in programs are shell scripts")
+	}
+	bin := t.TempDir()
+	argsFile := filepath.Join(t.TempDir(), "args")
+	writeScript(t, filepath.Join(bin, "entire"), `printf 'Agents:\n    codex\n  ✓ devin (project)\n'`)
+	writeScript(t, filepath.Join(bin, "devin"), `for a in "$@"; do printf '[%s]' "$a"; done > "`+argsFile+`"`)
+	t.Setenv("PATH", bin)
+
+	tests := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"no arguments keeps Devin's own permission mode", []string{"devin"}, ""},
+		{"arguments pass through", []string{"devin", "--model", "opus", "--", "fix the tests"}, "[--model][opus][--][fix the tests]"},
+		{"yolo", []string{"--yolo", "devin", "--", "fix the tests"}, "[--permission-mode][dangerous][--][fix the tests]"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := NewRootCommand(Options{})
+			cmd.SetArgs(tt.args)
+			if err := cmd.Execute(); err != nil {
+				t.Fatalf("Execute: %v", err)
+			}
+			got, err := os.ReadFile(argsFile)
+			if err != nil {
+				t.Fatalf("devin was not started: %v", err)
+			}
+			if string(got) != tt.want {
+				t.Fatalf("devin arguments = %s, want %s", got, tt.want)
+			}
+			if err := os.Remove(argsFile); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func writeScript(t *testing.T, path, body string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
+		t.Fatal(err)
 	}
 }
 
