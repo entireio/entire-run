@@ -91,10 +91,12 @@ func SpecsForConfiguredAgents(agents []Agent) []AgentSpec {
 // ParseAgentList consumes the marker-prefixed `entire agent list` output:
 //
 //	Agents:
-//	  ✓ claude-code
+//	  ✓ claude-code (project)
 //	    codex
 //
-// The check mark means hooks are installed for this repository.
+// The check mark means hooks are installed for this repository. Newer CLIs
+// follow the name with where the hooks come from, such as "(project)",
+// "(global)" or "(project, shadowing global)"; older ones print the name only.
 func ParseAgentList(s string) ([]Agent, error) {
 	var agents []Agent
 	scanner := bufio.NewScanner(strings.NewReader(s))
@@ -108,6 +110,9 @@ func ParseAgentList(s string) ([]Agent, error) {
 		if strings.HasPrefix(line, "✓ ") {
 			installed = true
 			line = strings.TrimPrefix(line, "✓ ")
+			if name, scope, ok := strings.Cut(line, " ("); ok && strings.HasSuffix(scope, ")") {
+				line = name
+			}
 		}
 		name := strings.TrimSpace(line)
 		if name == "" || strings.ContainsAny(name, " .") {

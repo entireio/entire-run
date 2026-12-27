@@ -1,6 +1,9 @@
 package entirecli
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestParseAgentList(t *testing.T) {
 	agents, err := ParseAgentList(`Agents:
@@ -24,6 +27,29 @@ Run 'entire agent add <name>' to enable another agent.
 	}
 	if agents[2] != (Agent{Name: "opencode", Installed: true}) {
 		t.Fatalf("third agent = %#v", agents[2])
+	}
+}
+
+func TestParseAgentListWithHookScopes(t *testing.T) {
+	agents, err := ParseAgentList(`Agents:
+  ✓ claude-code (project, shadowing global)
+  ✓ codex (project)
+    copilot-cli
+  ✓ devin (global)
+
+Global hooks come from 'entire enable --global' and apply in every repository; those agents need no 'entire agent add'.
+`)
+	if err != nil {
+		t.Fatalf("ParseAgentList: %v", err)
+	}
+	want := []Agent{
+		{Name: "claude-code", Installed: true},
+		{Name: "codex", Installed: true},
+		{Name: "copilot-cli", Installed: false},
+		{Name: "devin", Installed: true},
+	}
+	if !slices.Equal(agents, want) {
+		t.Fatalf("agents = %#v, want %#v", agents, want)
 	}
 }
 
