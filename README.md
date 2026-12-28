@@ -94,6 +94,9 @@ additional variables in with `ENTIRE_PLUGIN_ENV`, for example:
 ENTIRE_PLUGIN_ENV='AWS_*,EDITOR' entire run
 ```
 
+An agent started by the plugin gets the filtered environment too. For Devin's
+own variables, such as `DEVIN_SESSIONS_DIR`, use `ENTIRE_PLUGIN_ENV='DEVIN_*'`.
+
 ### Useful Mise Commands
 
 This project uses [mise](https://mise.jdx.dev/) for task automation and dependency management.
