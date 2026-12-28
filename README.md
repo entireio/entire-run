@@ -94,8 +94,10 @@ additional variables in with `ENTIRE_PLUGIN_ENV`, for example:
 ENTIRE_PLUGIN_ENV='AWS_*,EDITOR' entire run
 ```
 
-An agent started by the plugin gets the filtered environment too. For Devin's
-own variables, such as `DEVIN_SESSIONS_DIR`, use `ENTIRE_PLUGIN_ENV='DEVIN_*'`.
+An agent started by the plugin gets the filtered environment too. If Devin needs
+one of its own variables, name exactly that one, for example
+`ENTIRE_PLUGIN_ENV='DEVIN_SESSIONS_DIR'`. A pattern such as `DEVIN_*` would also
+pass on any token you keep in such a variable.
 
 ### Useful Mise Commands
 
