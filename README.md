@@ -63,8 +63,12 @@ entire run devin -- "fix the failing tests"
 
 Devin is available once Entire's Devin agent (`entire-agent-devin`, from
 [external-agents](https://github.com/entireio/external-agents)) is installed and
-enabled in the repository. Its flags come from the help of Devin CLI 3000.18.13;
-the launch was tested with a stand-in `devin`, not yet with Devin itself.
+enabled in the repository. Its flags come from the help of Devin CLI 3000.18.13.
+Starting it with a prompt was tried once with the real one, on Linux; `--yolo` was
+only tested with a stand-in.
+
+`entire run` ends with exit code 1 when an agent fails, whatever code the agent
+itself ended with.
 
 ## Development
 
